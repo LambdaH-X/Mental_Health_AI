@@ -1,0 +1,89 @@
+# Spring Boot 3 应用配置文件
+
+# 日志配置
+logging:
+  level:
+    '[com.agentworkflow.config.JwtAuthenticationFilter]': INFO
+    '[org.springframework.security]': INFO
+
+# Spring配置
+spring:
+  # 允许循环依赖（开发环境临时解决方案）
+  main:
+    allow-circular-references: true
+  # 数据源配置 - MySQL
+  datasource:
+    url: jdbc:mysql://localhost:3306/mental_health_db?useSSL=false&serverTimezone=Asia/Shanghai&useUnicode=true
+    username: mental_health_user
+    password: mental_health_pass_123
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 5
+      connection-timeout: 30000
+  # Redis配置 (Spring Boot 3默认使用Lettuce而不是Jedis)
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      password: mental_health_redis123456
+      database: 0
+      lettuce:
+        pool:
+          max-active: 8
+          max-wait: -1ms  # 或者 PT-1S 表示不限制等待时间
+          max-idle: 8
+          min-idle: 0
+  # 国际化配置
+  messages:
+    basename: i18n/messages
+    encoding: UTF-8
+
+# 服务器配置
+server:
+  port: 8080  # 服务器端口
+
+# MyBatis配置
+mybatis:
+  # 实体类包扫描路径
+  type-aliases-package: com.agentworkflow.entity
+  # mapper XML文件路径
+  mapper-locations: classpath*:mapper/**/*.xml
+  # 配置驼峰命名转换
+  configuration:
+    map-underscore-to-camel-case: true
+    # 显示SQL语句
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+
+# JWT配置
+jwt:
+  secret: 5f2b8a4c6d1e7g3h9i2j4k8l0m6n7o5p1q9r3s2t7u4v8w6x1y3z9  # 增强密钥，确保Base64编码后长度满足256位要求
+  expiration: 86400000  # 24小时，单位毫秒
+
+# DeepSeek API配置
+deepseek:
+  api:
+    key: sk-47c38f6fc1fd45c286229d0f0a4ba582
+    url: https://api.deepseek.com/v1/chat/completions
+
+# CORS配置
+cors:
+  allowed-origins: "http://localhost:3000,http://localhost:81"
+  allowed-methods: "GET,POST,PUT,DELETE,OPTIONS"
+  allowed-headers: "*"
+
+# SpringDoc OpenAPI (Swagger)配置
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+    enabled: true
+  swagger-ui:
+    path: /swagger-ui.html
+    enabled: true
+    # 自定义Swagger UI配置
+    config-url: /v3/api-docs/swagger-config
+    url: /v3/api-docs
+  # 配置要扫描的包路径，用于发现Controller
+  packages-to-scan: com.agentworkflow.controller
+  # 配置要匹配的路径模式
+  paths-to-match: /**

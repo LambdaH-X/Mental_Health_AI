@@ -1,0 +1,82 @@
+# ==========================================
+# Mental Health AI 生产环境配置文件
+# 注意：此文件包含敏感信息，请勿提交到版本控制系统
+# 部署前请根据实际环境修改以下配置
+# ==========================================
+
+# 数据库配置
+# ------------------------------------------
+MYSQL_ROOT_PASSWORD=root123456  # 数据库root密码
+MYSQL_DATABASE=mental_health_db  # 数据库名称
+MYSQL_USER=mental_health_user  # 数据库用户名
+MYSQL_PASSWORD=mental_health_pass_123  # 数据库密码
+MYSQL_HOST=mysql  # 容器内部主机名，与docker-compose服务名一致
+MYSQL_PORT=3306
+
+# Redis配置
+# ------------------------------------------
+REDIS_HOST=redis  # 容器内部主机名
+REDIS_PORT=6379
+REDIS_PASSWORD=mental_health_redis123456  # Redis密码
+
+# 后端服务配置
+# ------------------------------------------
+SPRING_PROFILES_ACTIVE=prod  # 激活生产环境配置
+SERVER_PORT=8080
+
+# JWT配置
+# ------------------------------------------
+JWT_SECRET=5f2b8a4c6d1e7g3h9i2j4k8l0m6n7o5p1q9r3s2t7u4v8w6x1y3z9  # 生产环境JWT密钥，建议定期更换
+JWT_EXPIRATION=43200000  # 12小时，生产环境可根据安全需求调整
+
+# CORS配置
+# ------------------------------------------
+CORS_ALLOWED_ORIGINS=http://localhost,http://test-domain.com
+
+# 前端配置
+# ------------------------------------------
+VITE_API_BASE_URL=/api  # 生产环境API基础URL，使用相对路径避免CORS问题
+
+# 服务端口配置
+# ------------------------------------------
+FRONTEND_PORT=80  # 生产环境固定80端口
+BACKEND_PORT=8080
+
+# 日志级别配置
+# ------------------------------------------
+LOG_LEVEL=INFO  # 生产环境使用INFO级别，避免过多日志
+LOG_FILE_PATH=/app/logs  # 日志文件路径
+
+# 性能配置
+# ------------------------------------------
+MAX_CONNECTIONS=100  # 最大连接数
+CONNECTION_TIMEOUT=30000  # 连接超时时间(毫秒)
+
+# 监控配置
+# ------------------------------------------
+MONITORING_ENABLED=true  # 启用监控
+HEALTH_CHECK_INTERVAL=30  # 健康检查间隔(秒)
+
+# 备份配置
+# ------------------------------------------
+BACKUP_ENABLED=true  # 启用自动备份
+BACKUP_INTERVAL=86400  # 备份间隔(秒)，这里设置为每天
+BACKUP_RETENTION_DAYS=7  # 备份保留天数
+
+# 安全配置
+# ------------------------------------------
+CSRF_PROTECTION_ENABLED=true  # 启用CSRF保护
+XSS_PROTECTION_ENABLED=true  # 启用XSS保护
+
+# 部署信息
+# ------------------------------------------
+DEPLOY_ENV=production  # 部署环境标识
+DEPLOY_DATE=  # 部署时自动填充
+BUILD_VERSION=  # 构建版本号
+
+# 注意事项：
+# 1. 所有密码和密钥必须使用强密码策略
+# 2. 部署前必须修改所有默认值
+# 3. 定期更新密码和密钥
+# 4. 考虑使用密钥管理服务存储敏感信息
+# 5. 生产环境建议启用HTTPS

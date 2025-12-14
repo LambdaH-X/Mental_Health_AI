@@ -1,0 +1,88 @@
+# ==========================================
+# Mental Health AI 环境配置文件
+# 同时支持测试环境和生产环境
+# ==========================================
+
+# 数据库配置
+# ------------------------------------------
+MYSQL_ROOT_PASSWORD=root123456
+MYSQL_DATABASE=mental_health_db
+MYSQL_USER=mental_health_user
+MYSQL_PASSWORD=mental_health_pass_123
+
+# 测试环境数据库配置
+MYSQL_HOST_TEST=mysql-test
+MYSQL_PORT_TEST=3307
+
+# 生产环境数据库配置
+MYSQL_HOST_PROD=mysql
+MYSQL_PORT_PROD=3306
+
+# Redis配置
+# ------------------------------------------
+REDIS_PASSWORD=mental_health_redis123456
+
+# 测试环境Redis配置
+REDIS_HOST_TEST=redis-test
+REDIS_PORT_TEST=6380
+
+# 生产环境Redis配置
+REDIS_HOST_PROD=redis
+REDIS_PORT_PROD=6379
+
+# 后端服务配置
+# ------------------------------------------
+SERVER_PORT=8080
+
+# 测试环境后端配置
+SPRING_PROFILES_ACTIVE_TEST=test
+BACKEND_PORT_TEST=8082
+
+# 生产环境后端配置
+SPRING_PROFILES_ACTIVE_PROD=prod
+
+# JWT配置
+# ------------------------------------------
+JWT_SECRET=5f2b8a4c6d1e7g3h9i2j4k8l0m6n7o5p1q9r3s2t7u4v8w6x1y3z9
+JWT_EXPIRATION=86400
+
+# CORS配置
+# ------------------------------------------
+# 测试环境CORS配置
+CORS_ALLOWED_ORIGINS_TEST=http://localhost:81,http://test-domain.com:81
+
+# 生产环境CORS配置
+CORS_ALLOWED_ORIGINS_PROD=http://localhost,http://test-domain.com
+
+# 服务端口配置
+# ------------------------------------------
+# 测试环境端口配置
+FRONTEND_PORT_TEST=81
+BACKEND_PORT_TEST=8082
+
+# 生产环境端口配置
+FRONTEND_PORT_PROD=80
+
+# 应用配置
+# ------------------------------------------
+# 测试环境应用配置
+APP_ENV_TEST=test
+DEBUG_TEST=true
+
+# 生产环境应用配置
+APP_ENV_PROD=prod
+DEBUG_PROD=false
+
+# 日志配置
+# ------------------------------------------
+LOG_LEVEL=DEBUG
+LOG_FILE_PATH=/app/logs
+
+# DeepSeek API配置
+# ------------------------------------------
+DEEPSEEK_API_KEY=sk-47c38f6fc1fd45c286229d0f0a4ba582
+DEEPSEEK_API_URL=https://api.deepseek.com/v1/chat/completions
+
+# 部署信息
+# ------------------------------------------
+DEPLOY_ENV=test

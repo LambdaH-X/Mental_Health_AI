@@ -1,0 +1,50 @@
+# Spring Boot 3 应用配置文件 - 生产环境
+# 继承自 application.yml
+
+spring:
+  config:
+    activate:
+      on-profile: prod
+  # 生产环境禁用循环依赖
+  main:
+    allow-circular-references: false
+  # 生产环境数据源配置 - 使用SSL
+  datasource:
+    url: jdbc:mysql://mysql:3306/mental_health_db?useSSL=true&serverTimezone=Asia/Shanghai&useUnicode=true
+    hikari:
+      maximum-pool-size: 20  # 生产环境增大连接池
+      minimum-idle: 10
+      connection-timeout: 30000
+  # 生产环境Redis配置
+  data:
+    redis:
+      host: redis
+
+# 生产环境JWT配置 - 更短的过期时间
+jwt:
+  secret: 5f2b8a4c6d1e7g3h9i2j4k8l0m6n7o5p1q9r3s2t7u4v8w6x1y3z9
+  expiration: 43200000  # 12小时
+
+# 生产环境CORS配置 - 严格限制允许的来源
+cors:
+  allowed-origins: "http://localhost,http://test-domain.com"
+  allowed-methods: "GET,POST,PUT,DELETE,OPTIONS"
+  allowed-headers: "Origin,X-Requested-With,Content-Type,Accept,Authorization"
+
+# 生产环境禁用Swagger，提高安全性
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+
+# 生产环境日志配置 - 更详细的日志
+logging:
+  level:
+    '[com.agentworkflow]': INFO
+    '[org.springframework.security]': INFO
+    '[org.springframework.web]': WARN
+  file:
+    name: /app/logs/agent-studio-lite.log
+  pattern:
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"

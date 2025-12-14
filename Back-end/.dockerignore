@@ -1,0 +1,49 @@
+# Build output
+target/
+*.jar
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# Logs
+logs/
+*.log
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Maven
+.mvn/
+.m2/
+*.class
+*.war
+
+# Gradle (if used)
+gradle/
+*.gradle
+gradlew
+gradlew.bat
+
+# Eclipse (if used)
+.eclipse/
+*.project
+*.classpath
+.settings/

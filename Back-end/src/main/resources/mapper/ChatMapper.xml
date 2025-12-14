@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.agentworkflow.mapper.ChatMapper">
+    
+    <!-- 聊天会话的resultMap -->
+    <resultMap id="ChatSessionResultMap" type="com.agentworkflow.entity.ChatSession">
+        <id column="id" property="id" />
+        <result column="user_id" property="userId" />
+        <result column="title" property="title" />
+        <result column="status" property="status" />
+        <result column="created_at" property="createdAt" />
+        <result column="updated_at" property="updatedAt" />
+        <result column="is_deleted" property="isDeleted" />
+    </resultMap>
+    
+    <!-- 聊天消息的resultMap -->
+    <resultMap id="ChatMessageResultMap" type="com.agentworkflow.entity.ChatMessage">
+        <id column="id" property="id" />
+        <result column="session_id" property="sessionId" />
+        <result column="sender_type" property="senderType" />
+        <result column="content" property="content" />
+        <result column="content_type" property="contentType" />
+        <result column="created_at" property="createdAt" />
+        <result column="is_deleted" property="isDeleted" />
+    </resultMap>
+    
+    <!-- 创建新会话 -->
+    <insert id="insertSession" parameterType="com.agentworkflow.entity.ChatSession" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO chat_session (
+            user_id, title, status, created_at, updated_at, is_deleted
+        ) VALUES (
+            #{userId}, #{title}, #{status}, #{createdAt}, #{updatedAt}, #{isDeleted}
+        )
+    </insert>
+    
+    <!-- 获取用户的会话列表 -->
+    <select id="getSessionsByUserId" parameterType="long" resultMap="ChatSessionResultMap">
+        SELECT 
+            id, user_id, title, status, created_at, updated_at, is_deleted
+        FROM chat_session
+        WHERE user_id = #{userId} AND is_deleted = 0
+        ORDER BY updated_at DESC
+    </select>
+    
+    <!-- 删除会话 -->
+    <update id="deleteSession" parameterType="long">
+        UPDATE chat_session
+        SET is_deleted = 1, updated_at = NOW()
+        WHERE id = #{id}
+    </update>
+    
+    <!-- 更新会话最后消息时间 -->
+    <update id="updateSessionLastMessageTime">
+        UPDATE chat_session
+        SET 
+            updated_at = NOW()
+        WHERE id = #{id} AND is_deleted = 0
+    </update>
+    
+    <!-- 插入新消息 -->
+    <insert id="insertMessage" parameterType="com.agentworkflow.entity.ChatMessage" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO chat_message (
+            session_id, sender_type, content, content_type, created_at, is_deleted
+        ) VALUES (
+            #{sessionId}, #{senderType}, #{content}, #{contentType}, #{createdAt}, #{isDeleted}
+        )
+    </insert>
+    
+    <!-- 获取会话的消息列表 -->
+    <select id="getMessagesBySessionId" parameterType="long" resultMap="ChatMessageResultMap">
+        SELECT 
+            id, session_id, sender_type, content, content_type, created_at, is_deleted
+        FROM chat_message
+        WHERE session_id = #{sessionId} AND is_deleted = 0
+        ORDER BY created_at ASC
+    </select>
+</mapper>

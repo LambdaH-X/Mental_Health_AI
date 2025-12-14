@@ -1,0 +1,143 @@
+# Docker Compose配置文件 - 测试环境
+
+version: '3.8'
+
+services:
+  # 前端服务
+  frontend-test:
+    build:
+      context: ./Front-end
+      dockerfile: Dockerfile
+      args:
+        - BACKEND_SERVICE=backend-test
+        - NGINX_CONF_FILE=nginx-test.conf
+    ports:
+      - "${FRONTEND_PORT_TEST}:80"
+    volumes:
+      - ./Nginx/nginx-reverse-proxy-test.conf:/etc/nginx/reverse-proxy.conf:ro
+    depends_on:
+      - backend-test
+    networks:
+      - mental-health-network-test
+    environment:
+      - BACKEND_SERVICE=backend-test
+      - CORS_ALLOWED_ORIGINS=${CORS_ALLOWED_ORIGINS_TEST}
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 5s
+# 不使用外部挂载的Nginx配置，而是使用Dockerfile中根据构建参数选择的配置
+
+  # 后端服务
+  backend-test:
+    build:
+      context: ./Back-end
+      dockerfile: Dockerfile
+    ports:
+      - "${BACKEND_PORT_TEST}:8080"
+    depends_on:
+      - mysql-test
+      - redis-test
+    networks:
+      - mental-health-network-test
+    environment:
+      - SPRING_PROFILES_ACTIVE=${SPRING_PROFILES_ACTIVE_TEST}
+      # 直接使用与application.yml匹配的环境变量名称
+      - MYSQL_HOST=mysql-test
+      - MYSQL_PORT=3306
+      - MYSQL_DATABASE=${MYSQL_DATABASE}
+      - MYSQL_USER=${MYSQL_USER}
+      - MYSQL_PASSWORD=${MYSQL_PASSWORD}
+      - REDIS_HOST=redis-test
+      - REDIS_PORT=6379
+      - REDIS_PASSWORD=${REDIS_PASSWORD}
+      - JWT_SECRET=${JWT_SECRET}
+      - CORS_ALLOWED_ORIGINS=${CORS_ALLOWED_ORIGINS_TEST}
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health/status"]
+      interval: 30s
+      timeout: 30s
+      retries: 3
+      start_period: 60s
+
+  # MySQL数据库
+  mysql-test:
+    image: docker.xuanyuan.run/library/mysql:8.0
+    container_name: mental-health-mysql-test
+    ports:
+      - "${MYSQL_PORT_TEST}:3306"
+    environment:
+      - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD}
+      - MYSQL_DATABASE=${MYSQL_DATABASE}
+      - MYSQL_USER=${MYSQL_USER}
+      - MYSQL_PASSWORD=${MYSQL_PASSWORD}
+      - TZ=Asia/Shanghai
+    volumes:
+      - mysql-data-test:/var/lib/mysql
+      - ./Database/init:/docker-entrypoint-initdb.d
+    networks:
+      - mental-health-network-test
+    restart: unless-stopped
+    command:
+      - "--default-authentication-plugin=mysql_native_password"
+      - "--character-set-server=utf8mb4"
+      - "--collation-server=utf8mb4_unicode_ci"
+      - "--max_connections=1000"
+      - "--max_allowed_packet=64M"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot123456"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Redis缓存
+  redis-test:
+    image: docker.xuanyuan.run/library/redis:7-alpine
+    container_name: mental-health-redis-test
+    ports:
+      - "${REDIS_PORT_TEST}:6379"
+    volumes:
+      - redis-data-test:/data
+    networks:
+      - mental-health-network-test
+    restart: unless-stopped
+    command: redis-server --appendonly yes --requirepass ${REDIS_PASSWORD}
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD}", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+    environment:
+      - TZ=Asia/Shanghai
+
+  # 数据库管理工具
+  phpmyadmin-test:
+    image: phpmyadmin/phpmyadmin
+    container_name: mental-health-phpmyadmin-test
+    ports:
+      - "8083:80"
+    environment:
+      - PMA_HOST=mysql-test
+      - PMA_PORT=3306
+      - PMA_USER=root
+      - PMA_PASSWORD=root123456
+    depends_on:
+      mysql-test:
+        condition: service_healthy
+    networks:
+      - mental-health-network-test
+    restart: unless-stopped
+
+volumes:
+  mysql-data-test:
+    driver: local
+  redis-data-test:
+    driver: local
+
+networks:
+  mental-health-network-test:
+    driver: bridge
